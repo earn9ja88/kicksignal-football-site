@@ -100,13 +100,16 @@ $('#list').addEventListener('click',async e=>{
  }
 });
 $('#ticket-list').addEventListener('click',e=>{const b=e.target.closest('[data-remove]');if(!b)return;picks.splice(Number(b.dataset.remove),1);renderTicket()});
-$('#create-ticket').onclick=()=>{
+$('#create-ticket').onclick=async()=>{
  if(!picks.length||!allSameBookmaker())return;
- const ref='KS-'+Date.now().toString(36).toUpperCase(),total=combinedOdds();
- const lines=picks.map((p,i)=>(i+1)+'. '+p.match+' | '+p.market+': '+p.selection+' | '+p.bookmaker+' @ '+p.odd).join('\n');
- const share='KICKSIGNAL ACCUMULATOR '+ref+'\nBookmaker: '+ticketBookmaker()+'\n'+lines+'\nCOMBINED DECIMAL ODDS: '+total.toFixed(2)+'\nKickSignal reference only — not a bookmaker booking code.';
- $('#ticket-result').innerHTML='<div class="ticket-code"><small>KICKSIGNAL ACCUMULATOR REFERENCE</small><strong>'+ref+'</strong><p><b>Bookmaker:</b> '+esc(ticketBookmaker())+'</p><p><b>Selections:</b> '+picks.length+'</p><p><b>Combined decimal odds:</b> <strong>'+total.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+'</strong></p><p>This reference saves and shares your selections. It is not a SportyBet or other bookmaker booking code.</p><button id="copy-ticket">Copy accumulator details</button></div>';
- $('#copy-ticket').onclick=async()=>{try{await navigator.clipboard.writeText(share);toast('Accumulator details copied.')}catch(e){toast('Copy is unavailable in this browser.')}};
+ const total=combinedOdds();
+ const lines=picks.map((p,i)=>(i+1)+'. '+p.match+' | '+p.market+': '+p.selection+' | odds shown by '+p.bookmaker+': '+p.odd).join('\n');
+ const share='KICKSIGNAL PICKS — recreate these selections manually on SportyBet\n'+lines+'\nCombined odds from '+ticketBookmaker()+': '+total.toFixed(2)+'\nIMPORTANT: These are not SportyBet-confirmed prices and this text is not a booking code.';
+ let copied=false;
+ try{await navigator.clipboard.writeText(share);copied=true}catch(e){}
+ $('#ticket-result').innerHTML='<div class="ticket-code"><small>SPORTYBET BETSLIP PREPARATION</small><strong>'+picks.length+' selections copied</strong><p>Your selections are copied as a checklist. SportyBet must confirm each match, market and current price before it can create a genuine booking code.</p><p><b>Odds source:</b> '+esc(ticketBookmaker())+' (not confirmed SportyBet odds)</p><p><b>Combined odds shown here:</b> '+total.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+'</p><p>Next: open SportyBet, add these selections to its betslip, then use its Book Bet / share option to generate the real SportyBet code.</p><button id="open-sportybet">Open SportyBet Nigeria</button></div>';
+ $('#open-sportybet').onclick=()=>window.open('https://www.sportybet.com/ng/','_blank','noopener');
+ toast(copied?'Selections copied. Open SportyBet and recreate the slip.':'Open SportyBet and use the on-screen selection checklist.');
 };
 $('#clear-ticket').onclick=()=>{picks=[];renderTicket()};
 document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.mode;document.querySelectorAll('[data-mode]').forEach(x=>x.classList.toggle('active',x===b));load()}));
