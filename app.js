@@ -6,6 +6,9 @@ const todayLagos=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Lagos',ye
 const liveStatuses=['1H','HT','2H','ET','BT','P','LIVE','INT'];
 const isLive=f=>liveStatuses.includes(f.status);
 const isFinished=f=>['FT','AET','PEN'].includes(f.status);
+const kickoffPassed=f=>Number.isFinite(Date.parse(f.date))&&Date.parse(f.date)<=Date.now();
+const isConfirmedUpcoming=f=>['NS','TBD'].includes(f.status)&&!kickoffPassed(f);
+const needsStatusCheck=f=>['NS','TBD'].includes(f.status)&&kickoffPassed(f);
 const combinedOdds=()=>picks.reduce((total,p)=>total*Number(p.odd),1);
 const ticketBookmaker=()=>picks[0]?.bookmaker||'';
 const allSameBookmaker=()=>picks.length>0&&picks.every(p=>p.bookmaker===ticketBookmaker());
@@ -26,12 +29,12 @@ async function load(){
 function render(){
  const q=$('#search').value.toLowerCase();
  let arr=fixtures.filter(f=>(f.homeTeam+' '+f.awayTeam+' '+f.league+' '+f.country).toLowerCase().includes(q));
- if(mode==='upcoming')arr=arr.filter(f=>['NS','TBD'].includes(f.status));
+ if(mode==='upcoming')arr=arr.filter(f=>isConfirmedUpcoming(f));
  if(mode==='live')arr=arr.filter(f=>isLive(f));
  $('#list').innerHTML=arr.length?arr.map(f=>{
- const live=isLive(f),finished=isFinished(f);
- const state=live?(f.status+(f.elapsed!==null?' · '+f.elapsed+"'":'')):finished?'FULL TIME':f.status==='NS'?'UPCOMING':f.status;
- return '<article class="match-card"><div class="meta">'+esc(f.league)+' · '+esc(f.country)+' <span class="match-state">'+esc(state)+'</span></div><div class="match-row"><div class="club">'+(f.home.logo?'<img src="'+esc(f.home.logo)+'" alt="">':'')+'<b>'+esc(f.home.name)+'</b></div><div class="versus">'+(f.goals&&(f.goals.home!==null||f.goals.away!==null)?esc(f.goals.home)+' - '+esc(f.goals.away):'VS')+'</div><div class="club away">'+(f.away.logo?'<img src="'+esc(f.away.logo)+'" alt="">':'')+'<b>'+esc(f.away.name)+'</b></div></div><div class="match-foot"><span>'+dateFmt(f.date)+'</span><button class="insight" data-predict="'+f.id+'">Get real match prediction</button></div><div class="odds-area">'+(finished?'<small class="muted">Match finished — pre-match odds are not loaded here.</small>':'<button class="insight" data-odds="'+f.id+'">Load real bookmaker odds</button><div class="odds-results" id="odds-'+f.id+'"></div>')+'</div><div class="prediction" id="pred-'+f.id+'"></div></article>'
+ const live=isLive(f),finished=isFinished(f),statusCheck=needsStatusCheck(f),upcoming=isConfirmedUpcoming(f);
+ const state=live?(f.status+(f.elapsed!==null?' · '+f.elapsed+"'":'')):finished?'FULL TIME':statusCheck?'KICKOFF PASSED · STATUS UNCONFIRMED':upcoming?'UPCOMING':f.status;
+ return '<article class="match-card"><div class="meta">'+esc(f.league)+' · '+esc(f.country)+' <span class="match-state">'+esc(state)+'</span></div><div class="match-row"><div class="club">'+(f.home.logo?'<img src="'+esc(f.home.logo)+'" alt="">':'')+'<b>'+esc(f.home.name)+'</b></div><div class="versus">'+(f.goals&&(f.goals.home!==null||f.goals.away!==null)?esc(f.goals.home)+' - '+esc(f.goals.away):'VS')+'</div><div class="club away">'+(f.away.logo?'<img src="'+esc(f.away.logo)+'" alt="">':'')+'<b>'+esc(f.away.name)+'</b></div></div><div class="match-foot"><span>'+dateFmt(f.date)+'</span><button class="insight" data-predict="'+f.id+'">Get real match prediction</button></div><div class="odds-area">'+((finished||statusCheck||!upcoming)?'<small class="muted">'+(finished?'Match finished — pre-match odds are not loaded here.':statusCheck?'Scheduled kickoff has passed, but the provider still reports this fixture as not started. Odds are blocked until the match status is confirmed.':'Live or unconfirmed match — pre-match odds are not loaded here.')+'</small>':'<button class="insight" data-odds="'+f.id+'">Load real bookmaker odds</button><div class="odds-results" id="odds-'+f.id+'"></div>')+'</div><div class="prediction" id="pred-'+f.id+'"></div></article>'
  }).join(''):'<div class="empty">'+(mode==='upcoming'?'No upcoming fixtures published by the provider for this date. Try another date.':'No live matches are being reported by the provider right now.')+'</div>';
 }
 function renderTicket(){
@@ -61,7 +64,7 @@ function oddsMarkup(bookmakers,fixtureId){
 $('#list').addEventListener('click',async e=>{
  const oddButton=e.target.closest('[data-odds]');
  if(oddButton){
-  const id=oddButton.dataset.odds,el=$('#odds-'+id);el.textContent='Loading genuine bookmaker odds from API-Football…';
+  const id=oddButton.dataset.odds,el=$('#odds-'+id),fixture=fixtures.find(f=>String(f.id)===String(id));if(!fixture||!isConfirmedUpcoming(fixture)){el.textContent='Pre-match odds blocked: kickoff has passed or match status is not confirmed.';return;}el.textContent='Loading genuine bookmaker odds from API-Football…';
   try{
    let j=oddsCache[id];if(!j){j=await getJSON('/api/odds?fixture='+encodeURIComponent(id));oddsCache[id]=j}
    if(!j.bookmakers?.length){el.textContent='No bookmaker odds are currently supplied for this fixture. No odds have been invented.';return}
@@ -73,7 +76,7 @@ $('#list').addEventListener('click',async e=>{
  const pick=e.target.closest('[data-fixture]');
  if(pick){
   const f=fixtures.find(x=>String(x.id)===pick.dataset.fixture);
-  if(!f){toast('Fixture details are no longer available. Refresh fixtures.');return}
+  if(!f){toast('Fixture details are no longer available. Refresh fixtures.');return}if(!isConfirmedUpcoming(f)){toast('This match is no longer confirmed as upcoming. Refresh fixtures and check its live or finished status.');return}
   if(picks.some(p=>String(p.fixtureId)===String(pick.dataset.fixture))){toast('Only one selection per match is allowed in this accumulator.');return}
   if(picks.length&&ticketBookmaker()!==pick.dataset.book){toast('For one valid bookmaker accumulator, use the same bookmaker for every selection. Current bookmaker: '+ticketBookmaker()+'.');return}
   const odd=Number(pick.dataset.odd);
