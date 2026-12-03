@@ -78,7 +78,7 @@ $('#list').addEventListener('click',async e=>{
   if(picks.length&&ticketBookmaker()!==pick.dataset.book){toast('For one valid bookmaker accumulator, use the same bookmaker for every selection. Current bookmaker: '+ticketBookmaker()+'.');return}
   const odd=Number(pick.dataset.odd);
   if(!Number.isFinite(odd)||odd<=1){toast('This provider value is not a valid decimal odd.');return}
-  picks.push({key:[pick.dataset.fixture,pick.dataset.book,pick.dataset.market,pick.dataset.selection].join('|'),fixtureId:pick.dataset.fixture,market:pick.dataset.market,selection:pick.dataset.selection,odd:String(pick.dataset.odd),bookmaker:pick.dataset.book,match:f.homeTeam+' vs '+f.awayTeam,league:f.league});
+  picks.push({key:[pick.dataset.fixture,pick.dataset.book,pick.dataset.market,pick.dataset.selection].join('|'),fixtureId:pick.dataset.fixture,market:pick.dataset.market,selection:pick.dataset.selection,odd:String(pick.dataset.odd),bookmaker:pick.dataset.book,match:f.homeTeam+' vs '+f.awayTeam,homeTeam:f.homeTeam,awayTeam:f.awayTeam,matchDate:f.date,league:f.league});
   renderTicket();toast('Real bookmaker selection added.');return;
  }
  const b=e.target.closest('[data-predict]');if(!b)return;
@@ -101,15 +101,22 @@ $('#list').addEventListener('click',async e=>{
 });
 $('#ticket-list').addEventListener('click',e=>{const b=e.target.closest('[data-remove]');if(!b)return;picks.splice(Number(b.dataset.remove),1);renderTicket()});
 $('#create-ticket').onclick=async()=>{
- if(!picks.length||!allSameBookmaker())return;
- const total=combinedOdds();
- const lines=picks.map((p,i)=>(i+1)+'. '+p.match+' | '+p.market+': '+p.selection+' | odds shown by '+p.bookmaker+': '+p.odd).join('\n');
- const share='KICKSIGNAL PICKS — recreate these selections manually on SportyBet\n'+lines+'\nCombined odds from '+ticketBookmaker()+': '+total.toFixed(2)+'\nIMPORTANT: These are not SportyBet-confirmed prices and this text is not a booking code.';
- let copied=false;
- try{await navigator.clipboard.writeText(share);copied=true}catch(e){}
- $('#ticket-result').innerHTML='<div class="ticket-code"><small>SPORTYBET BETSLIP PREPARATION</small><strong>'+picks.length+' selections copied</strong><p>Your selections are copied as a checklist. SportyBet must confirm each match, market and current price before it can create a genuine booking code.</p><p><b>Odds source:</b> '+esc(ticketBookmaker())+' (not confirmed SportyBet odds)</p><p><b>Combined odds shown here:</b> '+total.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+'</p><p>Next: open SportyBet, add these selections to its betslip, then use its Book Bet / share option to generate the real SportyBet code.</p><button id="open-sportybet">Open SportyBet Nigeria</button></div>';
- $('#open-sportybet').onclick=()=>window.open('https://www.sportybet.com/ng/','_blank','noopener');
- toast(copied?'Selections copied. Open SportyBet and recreate the slip.':'Open SportyBet and use the on-screen selection checklist.');
+ if(!picks.length)return;
+ const button=$('#create-ticket');button.disabled=true;button.textContent='VALIDATING WITH SPORTYBET…';
+ $('#ticket-result').innerHTML='<div class="ticket-code"><strong>Checking all selections directly against SportyBet…</strong><p>No code is created unless every match and market is validated.</p></div>';
+ try{
+  const response=await fetch('/api/sportybet-book',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({selections:picks.map(p=>({homeTeam:p.homeTeam,awayTeam:p.awayTeam,market:p.market,selection:p.selection}))})});
+  let result;try{result=await response.json()}catch(e){throw Error('The booking service returned an unreadable response.')}
+  if(!response.ok||!result.success){
+   const details=(result.problems||[]).map(x=>'• '+x.error).join('<br>');
+   $('#ticket-result').innerHTML='<div class="ticket-code"><small>SPORTYBET VALIDATION</small><strong>Booking code not created</strong><p>'+esc(result.error||'SportyBet could not validate these selections.')+'</p>'+(details?'<p>'+details+'</p>':'')+'<p>Refresh the odds and remove or replace unavailable selections. No fake code has been generated.</p></div>';return;
+  }
+  const url=result.shareURL||('https://www.sportybet.com/?shareCode='+encodeURIComponent(result.bookingCode)+'&c=ng');
+  $('#ticket-result').innerHTML='<div class="ticket-code"><small>GENUINE SPORTYBET BOOKING CODE</small><strong style="font-size:30px;letter-spacing:3px">'+esc(result.bookingCode)+'</strong><p><b>Validated selections:</b> '+esc(result.confirmedSelections)+'</p><p>SportyBet returned this code. It reserves the betslip only; it does not place a wager.</p><button id="copy-sporty-code">Copy booking code</button> <button id="open-sportybet-code">Open betslip in SportyBet</button></div>';
+  $('#copy-sporty-code').onclick=async()=>{try{await navigator.clipboard.writeText(result.bookingCode);toast('SportyBet booking code copied.')}catch(e){toast('Select and copy the code shown above.')}};
+  $('#open-sportybet-code').onclick=()=>window.open(url,'_blank','noopener');toast('SportyBet returned a genuine booking code.');
+ }catch(err){$('#ticket-result').innerHTML='<div class="ticket-code"><strong>Could not create the booking code</strong><p>'+esc(err.message)+'</p><p>Try again later. The booking request is not automatically repeated.</p></div>'}
+ finally{button.disabled=!picks.length;button.textContent='Create SportyBet booking code'}
 };
 $('#clear-ticket').onclick=()=>{picks=[];renderTicket()};
 document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.mode;document.querySelectorAll('[data-mode]').forEach(x=>x.classList.toggle('active',x===b));load()}));
