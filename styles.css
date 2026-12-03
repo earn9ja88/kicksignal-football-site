@@ -119,3 +119,21 @@ th{color:var(--muted);font-size:10px;text-transform:uppercase}
 .prob-row span{display:block;color:var(--muted);font-size:9px;margin-bottom:4px}
 .prob-row b{font-size:14px;color:var(--gold)}
 .prediction>small{display:block;color:var(--muted);font-size:9px;margin-top:12px}
+
+/* Real-odds accumulator */
+.odds-area{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.odds-area>.insight{margin:0 0 12px;padding:9px 13px}
+.odds-results{font-size:12px}
+.odds-source,.muted{font-size:10px!important;color:var(--muted)!important}
+.bookmaker-block{background:#0b1929;border:1px solid #29415d;border-radius:8px;padding:12px;margin:10px 0}
+.bookmaker-block h3{font:700 14px Manrope;color:var(--gold);margin:2px 0 12px}
+.odds-market{padding:8px 0;border-top:1px solid #1d3048}
+.odds-market p{margin:2px 0 8px;color:#dce8f7}
+.market-pick{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:65px}
+.market-pick span{font-size:8px;color:#91a5bd;margin-top:4px}
+.pick-bookmaker{color:#9dc8ef!important}
+.acca-total{min-width:170px;padding:10px 13px;background:#0b1929;border:1px solid #365675;border-radius:8px}
+.acca-total small{display:block;color:var(--muted);font-size:9px;line-height:1.5}
+.acca-total strong{display:block;color:var(--gold);font:800 25px Manrope;margin:3px 0}
+.ticket-code p strong{display:inline;color:var(--gold);font:800 20px Manrope}
+@media(max-width:760px){.total{width:100%}.acca-total{width:100%}.market-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
