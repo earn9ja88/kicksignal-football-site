@@ -32,7 +32,7 @@ export async function onRequestPost({request}){
   for(let i=0;i<picks.length;i++){
    const p=picks[i]||{},home=String(p.homeTeam||''),away=String(p.awayTeam||''),wantedMarket=String(p.market||''),wantedOutcome=String(p.selection||'');
    if(!home||!away||!wantedMarket||!wantedOutcome){problems.push({selection:i+1,error:'Missing team, market or outcome details.'});continue}
-   const event=events.find(e=>sameTeam(e.homeTeamName,home)&&sameTeam(e.awayTeamName,away));
+   const targetTime=Date.parse(p.matchDate||'');\n   const event=events.filter(e=>sameTeam(e.homeTeamName,home)&&sameTeam(e.awayTeamName,away)).sort((a,b)=>Math.abs(Number(a.estimateStartTime)-targetTime)-Math.abs(Number(b.estimateStartTime)-targetTime))[0];\n   if(event&&Number.isFinite(targetTime)&&Math.abs(Number(event.estimateStartTime)-targetTime)>6*60*60*1000){problems.push({selection:i+1,error:'SportyBet fixture time does not match the selected fixture: '+home+' vs '+away});continue}
    if(!event){problems.push({selection:i+1,error:'Fixture not found in SportyBet upcoming events: '+home+' vs '+away});continue}
    if(Number(event.estimateStartTime)<=Date.now()||String(event.matchStatus||'').toLowerCase()!=='not_started'){problems.push({selection:i+1,error:'Fixture has started or is no longer available: '+home+' vs '+away});continue}
    const aliases=marketCandidates(wantedMarket);
