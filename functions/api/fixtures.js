@@ -1,12 +1,14 @@
 const API = 'https://v3.football.api-sports.io';
 
-function lagosDate(date) {
-  return new Intl.DateTimeFormat('en-CA', {
+function lagosDate(date = new Date()) {
+  const parts = new Intl.DateTimeFormat('en', {
     timeZone: 'Africa/Lagos',
     year: 'numeric',
     month: '2-digit',
     day: '2-digit'
-  }).format(date);
+  }).formatToParts(date);
+  const part = (type) => parts.find((item) => item.type === type)?.value;
+  return part('year') + '-' + part('month') + '-' + part('day');
 }
 
 export async function onRequestGet({ request, env }) {
@@ -19,21 +21,17 @@ export async function onRequestGet({ request, env }) {
 
   const url = new URL(request.url);
   const live = url.searchParams.get('live') === 'true';
-  const date = url.searchParams.get('date');
+  const requestedDate = url.searchParams.get('date');
+  const validDate = requestedDate && /^\d{4}-\d{2}-\d{2}$/.test(requestedDate);
   const params = new URLSearchParams();
   params.set('timezone', 'Africa/Lagos');
 
   if (live) {
     params.set('live', 'all');
-  } else if (date && /^\\d{4}-\\d{2}-\\d{2}$/.test(date)) {
-    params.set('date', date);
   } else {
-    // The free API plan does not support the "next" filter.
-    // Use the supported from/to date range for the coming seven days.
-    const start = new Date();
-    const end = new Date(start.getTime() + 7 * 24 * 60 * 60 * 1000);
-    params.set('from', lagosDate(start));
-    params.set('to', lagosDate(end));
+    // API-Football Free does not allow the "next" filter. Request one
+    // calendar day at a time using its supported date filter.
+    params.set('date', validDate ? requestedDate : lagosDate());
   }
 
   try {
@@ -45,7 +43,8 @@ export async function onRequestGet({ request, env }) {
     if (!r.ok || (data.errors && Object.keys(data.errors).length)) {
       return Response.json({
         success: false,
-        error: 'Football data provider: ' + JSON.stringify(data.errors || data.message || r.status)
+        error: 'Football data provider: ' + JSON.stringify(data.errors || data.message || r.status),
+        requested: Object.fromEntries(params)
       }, { status: 502 });
     }
 
