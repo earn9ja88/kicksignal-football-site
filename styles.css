@@ -108,3 +108,14 @@ th{color:var(--muted);font-size:10px;text-transform:uppercase}
 .ticket-code p{font-size:11px}
 .ticket-code button{margin:5px 0 0}
 @media(max-width:760px){.market-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.date-label{display:flex;flex-direction:column;gap:6px;color:var(--muted);font-size:10px;letter-spacing:.5px}
+.date-label input{min-width:180px}
+.data-note{font-size:11px!important;margin:0 0 16px;max-width:none!important}
+.provider-label{font-size:9px;letter-spacing:1.5px;color:var(--blue);font-weight:800}
+.prediction h3{font:700 19px Manrope;color:var(--gold);margin:8px 0}
+.probabilities{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.prob-row{background:#142840;border:1px solid #2a4564;border-radius:6px;padding:9px;font-size:11px}
+.prob-row span{display:block;color:var(--muted);font-size:9px;margin-bottom:4px}
+.prob-row b{font-size:14px;color:var(--gold)}
+.prediction>small{display:block;color:var(--muted);font-size:9px;margin-top:12px}
