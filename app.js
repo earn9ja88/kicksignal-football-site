@@ -1,5 +1,5 @@
 const $=s=>document.querySelector(s);
-let fixtures=[],mode='upcoming',picks=[],predictionCache={},oddsCache={};
+let fixtures=[],mode='upcoming',picks=[],predictionCache={},oddsCache={},predictionCooldownUntil=0;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const dateFmt=x=>new Date(x).toLocaleString('en-GB',{timeZone:'Africa/Lagos',weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
 const todayLagos=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Lagos',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
@@ -55,12 +55,21 @@ $('#list').addEventListener('click',async e=>{
  if(pick){const f=fixtures.find(x=>String(x.id)===pick.dataset.fixture);const key=[pick.dataset.fixture,pick.dataset.market,pick.dataset.selection].join('|');if(picks.some(p=>p.key===key)){toast('Already added.');return}picks.push({key,fixtureId:pick.dataset.fixture,market:pick.dataset.market,selection:pick.dataset.selection,odd:pick.dataset.odd,bookmaker:pick.dataset.book,match:f.homeTeam+' vs '+f.awayTeam,league:f.league});renderTicket();toast('Real odds selection added.');return}
  const b=e.target.closest('[data-predict]');if(!b)return;
  const id=b.dataset.predict,el=$('#pred-'+id);if(el.dataset.loaded)return;
+ if(predictionCache[id]?.error){el.textContent=predictionCache[id].error;return}
+ if(Date.now()<predictionCooldownUntil){el.textContent='API-Football has temporarily limited prediction requests for this subscription. Please wait about '+Math.ceil((predictionCooldownUntil-Date.now())/1000)+' seconds before trying again.';return}
  el.textContent='Requesting the provider prediction and team comparison…';
  try{
   let j=predictionCache[id];if(!j){j=await getJSON('/api/predictions?fixture='+encodeURIComponent(id));predictionCache[id]=j}
-  if(!j.predictions?.length){el.textContent='API-Football has not published a prediction for this fixture. No estimate has been invented.';return}
+  if(!j.predictions?.length){el.textContent='API-Football has not published a prediction for this fixture. No estimate has been invented.';el.dataset.loaded='1';return}
   el.innerHTML=predictionMarkup(j.predictions[0]);el.dataset.loaded='1';
- }catch(err){el.textContent='Prediction unavailable: '+err.message}
+ }catch(err){
+  const message=err.message||'Provider request failed';
+  if(message.toLowerCase().includes('ratelimit')||message.toLowerCase().includes('too many requests')||message.toLowerCase().includes('request limit')){
+   predictionCooldownUntil=Date.now()+60000;
+   predictionCache[id]={error:'API-Football has reached this subscription’s per-minute request limit. Wait about one minute, then try again. Successful forecasts are now cached to reduce repeat requests.'};
+   el.textContent=predictionCache[id].error;
+  } else el.textContent='Prediction unavailable: '+message;
+ }
 });
 $('#ticket-list').addEventListener('click',e=>{const b=e.target.closest('[data-remove]');if(!b)return;picks.splice(Number(b.dataset.remove),1);renderTicket()});
 $('#create-ticket').onclick=()=>{
