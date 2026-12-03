@@ -1,79 +1,27 @@
-
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#08111f">
-<title>KickSignal | SportyBet Football Intelligence</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#08111f">
+<title>KickSignal | Football Intelligence</title><meta name="description" content="Live football scores, fixtures, league tables and data-led match insights.">
 <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-<header>
-<div class="brand"><b>K</b><span>KICKSIGNAL<small>SPORTYBET FOOTBALL INTELLIGENCE</small></span></div>
-<nav><a href="#fixtures">Fixtures</a><a href="#builder">Accumulator</a><a href="#about">About</a></nav>
-<label>🇳🇬 NIGERIA</label>
-</header>
+<header><div class="brand"><b>K</b><span>KICKSIGNAL<small>FOOTBALL INTELLIGENCE</small></span></div>
+<nav><a href="#matches">Matches</a><a href="#tables">Standings</a><a href="#about">About</a></nav><label>GLOBAL MATCH CENTRE</label></header>
 <main>
-<section class="hero">
-<div>
-<small class="eyebrow">FOOTBALL DATA · SPORTYBET NG</small>
-<h1>Read the game.<br><em>Know the numbers.</em></h1>
-<p>SportyBet Nigeria football fixtures, available market odds and a clear accumulator calculator. No fake matches. No guaranteed wins.</p>
-<a class="cta" href="#fixtures">Explore fixtures ↗</a>
-</div>
-<aside>
-<small>PLATFORM STATUS <span id="status">CONNECTING</span></small>
-<strong id="count">—</strong>
-<p>UPCOMING FOOTBALL FIXTURES</p>
-<hr>
-<small id="updated">Waiting for source…</small>
-</aside>
-</section>
-<section id="fixtures">
-<div class="heading">
-<div><small class="eyebrow">MATCH CENTRE</small><h2>Upcoming fixtures</h2><p>Prices are snapshots and may change.</p></div>
-<button id="refresh">↻ Refresh</button>
-</div>
-<div class="filters">
-<input id="search" placeholder="Search team or league">
-<select id="date">
-<option value="">All upcoming dates</option>
-<option value="today">Today</option>
-<option value="tomorrow">Tomorrow</option>
-</select>
-</div>
-<div id="list" class="list"><div class="empty">Connecting to SportyBet…</div></div>
-</section>
-<section id="builder">
-<div class="heading">
-<div><small class="eyebrow">YOUR SELECTIONS</small><h2>Accumulator builder</h2><p>Select outcomes from the match cards.</p></div>
-<span id="num">0 selections</span>
-</div>
-<div class="builder">
-<div id="chosen" class="empty">Your selections will appear here.</div>
-<div class="total">
-<div><small>COMBINED ODDS · MATHEMATICAL TOTAL</small><strong id="total">—</strong></div>
-<button id="book" disabled>Generate SportyBet code ↗</button>
-</div>
-<p class="note">A share code only prepares a betslip. It does not place a bet or stake money. Review the final slip and current prices in SportyBet yourself.</p>
-</div>
-</section>
-<section id="about">
-<small class="eyebrow">TRANSPARENT BY DESIGN</small>
-<h2>Information, not promises.</h2>
-<div class="cols">
-<article><b>01</b><h3>Real source data</h3><p>Fixtures and odds are requested from SportyBet. If the source fails, no sample matches are displayed.</p></article>
-<article><b>02</b><h3>Odds are not certainty</h3><p>Combined odds multiply decimal prices. They are not a prediction of your chance to win.</p></article>
-<article><b>03</b><h3>You stay in control</h3><p>You decide whether to open SportyBet and place any bet. This site never stakes money.</p></article>
-</div>
-</section>
-</main>
-<footer>
-<b>KICKSIGNAL</b>
-<p>Independent interface. Not affiliated with SportyBet. 18+ only. Betting involves financial risk; bet responsibly.</p>
-</footer>
-<div id="toast"></div>
-<script src="/app.js"></script>
-</body>
-</html>
+<section class="hero"><div><small class="eyebrow">LIVE DATA · MATCH ANALYSIS</small><h1>Read the game.<br><em>See the numbers.</em></h1><p>Follow live scores, upcoming fixtures, league standings and available data-led match predictions from football competitions around the world.</p><a class="cta" href="#matches">Explore match centre ↗</a></div>
+<aside><small>DATA CONNECTION <span id="status">CHECKING</span></small><strong id="count">—</strong><p id="count-label">MATCHES LOADED</p><hr><small id="updated">Waiting for football data…</small></aside></section>
+<section id="matches"><div class="heading"><div><small class="eyebrow">MATCH CENTRE</small><h2 id="match-title">Upcoming fixtures</h2><p>Scores and kick-off times are shown in West Africa Time.</p></div><button id="refresh">↻ Refresh</button></div>
+<div class="tabs"><button class="active" data-mode="upcoming">Upcoming</button><button data-mode="live">Live now</button></div>
+<div class="filters"><input id="search" placeholder="Search team, country or league"><input id="date" type="date"></div>
+<div id="list" class="list"><div class="empty">Connecting to football data…</div></div></section>
+<section id="tables"><div class="heading"><div><small class="eyebrow">LEAGUE DATA</small><h2>League standings</h2><p>Choose a competition to view its current table.</p></div></div>
+<div class="filters"><select id="league"><option value="39">Premier League (England)</option><option value="140">La Liga (Spain)</option><option value="135">Serie A (Italy)</option><option value="78">Bundesliga (Germany)</option><option value="61">Ligue 1 (France)</option><option value="2">UEFA Champions League</option><option value=" africa">CAF competitions (availability varies)</option></select><button id="load-table">Load table</button></div>
+<div id="table-content" class="empty">Select a competition and load its table.</div></section>
+<section id="about"><small class="eyebrow">TRANSPARENT BY DESIGN</small><h2>Data, not guarantees.</h2><div class="cols">
+<article><b>01</b><h3>Real football data</h3><p>Fixtures, results and tables are retrieved from API-Football. Availability depends on competition coverage and your API subscription.</p></article>
+<article><b>02</b><h3>Evidence-led insights</h3><p>Where the provider supplies predictions, KickSignal displays them as estimates, not certainties or guaranteed outcomes.</p></article>
+<article><b>03</b><h3>Clear information</h3><p>Scores, kick-off times and source status are displayed separately. Missing data is never replaced with invented results.</p></article>
+</div></section></main>
+<footer><b>KICKSIGNAL</b><p>Independent football information platform. Not affiliated with any football club, league or betting operator.</p></footer>
+<div id="toast"></div><script src="/app.js"></script></body></html>
