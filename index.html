@@ -16,14 +16,14 @@
 <div class="tabs"><button class="active" data-mode="upcoming">Upcoming</button><button data-mode="live">Live now</button></div>
 <div class="filters"><input id="search" placeholder="Search team or league"><label class="date-label">Fixture date (Lagos time)<input id="date" type="date"></label></div><p class="data-note">Choose any available date, including 2027 and later. Matches appear only after API-Football publishes them. Tap “Get real match prediction” to request the provider’s actual forecast; unavailable predictions are never made up.</p>
 <div id="list" class="list"><div class="empty">Connecting to football data…</div></div></section>
-<section id="builder"><div class="heading"><div><small class="eyebrow">YOUR ACCUMULATOR</small><h2>Prediction ticket</h2><p>Review and remove selections before creating your KickSignal ticket reference.</p></div><button id="clear-ticket" class="secondary">Clear ticket</button></div>
+<section id="builder"><div class="heading"><div><small class="eyebrow">YOUR ACCUMULATOR</small><h2>Prediction ticket</h2><p>Build an accumulator using genuine odds from one bookmaker. The combined odds update automatically as you add selections.</p></div><button id="clear-ticket" class="secondary">Clear ticket</button></div>
 <div class="builder"><div id="ticket-list"><div class="empty">No selections yet. Add picks from the fixtures above.</div></div>
-<div class="total"><div><small>TOTAL SELECTIONS</small><strong id="pick-count">0</strong></div><button id="create-ticket" disabled>Create ticket reference</button></div>
+<div class="total"><div><small>TOTAL SELECTIONS</small><strong id="pick-count">0</strong></div><div class="acca-total"><small>COMBINED DECIMAL ODDS</small><strong id="ticket-total">—</strong><small id="ticket-bookmaker">No bookmaker selected</small></div><button id="create-ticket" disabled>Create accumulator reference</button></div>
 <div id="ticket-result" class="ticket-result" aria-live="polite"></div>
-<p class="note">KickSignal ticket references are for saving and sharing your selections only. They are not SportyBet booking codes and cannot be entered on SportyBet.</p></div></section>
+<p class="note">All selections must use the same bookmaker for the combined odds to represent one bookmaker accumulator. KickSignal references save and share your selections; they are not bookmaker booking codes. Actual prices may change or disappear at the bookmaker.</p></div></section>
 <section id="how"><small class="eyebrow">HOW KICKSIGNAL WORKS</small><h2>Clear picks. No false promises.</h2><div class="cols">
 <article><b>01</b><h3>Review fixtures</h3><p>Fixtures are loaded from the connected football data provider when the API connection is active.</p></article>
-<article><b>02</b><h3>Choose markets</h3><p>Select a match outcome such as 1X2, double chance, goals or both teams to score. Available provider insights are shown separately.</p></article>
+<article><b>02</b><h3>Choose markets</h3><p>Load the bookmaker markets actually returned for a fixture. Each pick displays its bookmaker and decimal odds; unavailable markets are not filled with estimates.</p></article>
 <article><b>03</b><h3>Build your ticket</h3><p>Collect your selections in one place and create a KickSignal reference. A real SportyBet booking code requires a supported SportyBet integration.</p></article>
 </div></section></main>
 <footer><b>KICKSIGNAL</b><p>Independent football information and prediction tool. Not affiliated with SportyBet or any betting operator. Predictions are uncertain and not guaranteed.</p></footer>
