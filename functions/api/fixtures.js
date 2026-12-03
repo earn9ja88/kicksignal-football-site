@@ -1,5 +1,14 @@
 const API = 'https://v3.football.api-sports.io';
 
+function lagosDate(date) {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Africa/Lagos',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit'
+  }).format(date);
+}
+
 export async function onRequestGet({ request, env }) {
   if (!env.API_FOOTBALL_KEY) {
     return Response.json({
@@ -19,8 +28,12 @@ export async function onRequestGet({ request, env }) {
   } else if (date && /^\\d{4}-\\d{2}-\\d{2}$/.test(date)) {
     params.set('date', date);
   } else {
-    // API-Football's "next" filter avoids ambiguous from/to date-range validation.
-    params.set('next', '20');
+    // The free API plan does not support the "next" filter.
+    // Use the supported from/to date range for the coming seven days.
+    const start = new Date();
+    const end = new Date(start.getTime() + 7 * 24 * 60 * 60 * 1000);
+    params.set('from', lagosDate(start));
+    params.set('to', lagosDate(end));
   }
 
   try {
