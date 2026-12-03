@@ -17,11 +17,19 @@ function outcomeMatches(wanted,desc){
  return (aliases[a]||[]).includes(b);
 }
 async function getEvents(){
- const url=BASE+'/api/ng/factsCenter/pcUpcomingEvents?sportId=sr%3Asport%3A1&marketId=1,18,10,29,11,26,36,14,60100&pageSize=100&pageNum=1&todayGames=false&timeline=720&_t='+Date.now();
- const r=await fetch(url,{headers:HEADERS,signal:AbortSignal.timeout(15000)});
- const j=await r.json();
- if(!r.ok||String(j.bizCode)!=='10000'||!j.data)throw new Error(j.message||'SportyBet fixture service did not return a successful response.');
- return (j.data.tournaments||[]).flatMap(t=>(t.events||[]).map(e=>({...e,tournamentName:t.name})));
+ const all=[],seen=new Set(),maxPages=20;
+ for(let page=1;page<=maxPages;page++){
+  const url=BASE+'/api/ng/factsCenter/pcUpcomingEvents?sportId=sr%3Asport%3A1&marketId=1,18,10,29,11,26,36,14,60100&pageSize=100&pageNum='+page+'&todayGames=false&timeline=720&_t='+Date.now();
+  const r=await fetch(url,{headers:HEADERS,signal:AbortSignal.timeout(15000)});
+  const j=await r.json();
+  if(!r.ok||String(j.bizCode)!=='10000'||!j.data)throw new Error(j.message||'SportyBet fixture service did not return a successful response.');
+  const tournaments=j.data.tournaments||[];
+  const events=tournaments.flatMap(t=>(t.events||[]).map(e=>({...e,tournamentName:t.name})));
+  for(const e of events){if(e.eventId&&!seen.has(e.eventId)){seen.add(e.eventId);all.push(e)}}
+  const total=Number(j.data.totalNum||0);
+  if(events.length<100||(total>0&&all.length>=total))break;
+ }
+ return all;
 }
 export async function onRequestPost({request}){
  let body;try{body=await request.json()}catch{return Response.json({success:false,error:'Invalid request body.'},{status:400})}
