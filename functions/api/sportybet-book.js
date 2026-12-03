@@ -25,8 +25,8 @@ async function getEvents(context){
  const r=await fetch(url,{headers:HEADERS,signal:AbortSignal.timeout(15000)});
  let j;try{j=await r.json()}catch(e){throw new Error('SportyBet returned an unreadable fixtures response.')}
  if(r.status===429||/rate.?limit|too many requests/i.test(JSON.stringify(j))){
-  const message='SportyBet has temporarily rate-limited KickSignal. Please stop retrying and wait at least 10 minutes before trying again.';
-  if(cache)await cache.put(cacheKey,new Response(JSON.stringify({error:message}),{headers:{'Content-Type':'application/json','Cache-Control':'public, max-age=300'}}));
+  const message='SportyBet has temporarily rate-limited KickSignal. Please stop retrying and wait at least 15 minutes before trying again.';
+  if(cache)await cache.put(cacheKey,new Response(JSON.stringify({error:message}),{headers:{'Content-Type':'application/json','Cache-Control':'public, max-age=900'}}));
   throw new Error(message);
  }
  if(!r.ok||String(j.bizCode)!=='10000'||!j.data)throw new Error(j.message||'SportyBet fixture service did not return a successful response.');
@@ -59,6 +59,7 @@ export async function onRequestPost(context){\n const {request}=context;
   }
   if(problems.length||resolved.length!==picks.length)return Response.json({success:false,code:'VALIDATION_FAILED',error:'SportyBet could not validate every selection. No booking code was created.',problems},{status:422});
   const r=await fetch(BASE+'/api/ng/orders/share',{method:'POST',headers:HEADERS,body:JSON.stringify({selections:resolved}),signal:AbortSignal.timeout(15000)});
+  if(r.status===429){const message='SportyBet has temporarily rate-limited booking-code requests. Please wait at least 15 minutes before trying again.';const cache=typeof caches!=='undefined'?caches.default:null;if(cache){const key=new Request(new URL('/__sportybet_events_ng.json',context.request.url).toString(),{method:'GET'});await cache.put(key,new Response(JSON.stringify({error:message}),{headers:{'Content-Type':'application/json','Cache-Control':'public, max-age=900'}}));}throw new Error(message)}
   let j;try{j=await r.json()}catch{throw new Error('SportyBet returned an unreadable booking response.')}
   const data=j.data||{},code=data.shareCode;
   if(!r.ok||String(j.bizCode)!=='10000'||!code)return Response.json({success:false,code:'NO_BOOKING_CODE',error:j.message||j.innerMsg||'SportyBet did not return a booking code. No code has been generated.'},{status:r.status>=400?r.status:502});
