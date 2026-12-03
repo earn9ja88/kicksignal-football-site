@@ -105,7 +105,7 @@ $('#create-ticket').onclick=async()=>{
  const button=$('#create-ticket');button.disabled=true;button.textContent='VALIDATING WITH SPORTYBET…';
  $('#ticket-result').innerHTML='<div class="ticket-code"><strong>Checking all selections directly against SportyBet…</strong><p>No code is created unless every match and market is validated.</p></div>';
  try{
-  const response=await fetch('/api/sportybet-book',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({selections:picks.map(p=>({homeTeam:p.homeTeam,awayTeam:p.awayTeam,market:p.market,selection:p.selection}))})});
+  const response=await fetch('/api/sportybet-book',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({selections:picks.map(p=>({homeTeam:p.homeTeam,awayTeam:p.awayTeam,market:p.market,selection:p.selection,matchDate:p.matchDate}))})});
   let result;try{result=await response.json()}catch(e){throw Error('The booking service returned an unreadable response.')}
   if(!response.ok||!result.success){
    const details=(result.problems||[]).map(x=>'• '+x.error).join('<br>');
