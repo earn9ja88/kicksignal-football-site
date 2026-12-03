@@ -2,26 +2,29 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#08111f">
-<title>KickSignal | Football Intelligence</title><meta name="description" content="Live football scores, fixtures, league tables and data-led match insights.">
+<title>KickSignal | Football Predictions</title>
+<meta name="description" content="Football match analysis, prediction selections and accumulator ticket builder.">
 <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-<header><div class="brand"><b>K</b><span>KICKSIGNAL<small>FOOTBALL INTELLIGENCE</small></span></div>
-<nav><a href="#matches">Matches</a><a href="#tables">Standings</a><a href="#about">About</a></nav><label>GLOBAL MATCH CENTRE</label></header>
+<header><div class="brand"><b>K</b><span>KICKSIGNAL<small>FOOTBALL PREDICTIONS</small></span></div>
+<nav><a href="#matches">Fixtures</a><a href="#builder">My ticket</a><a href="#how">How it works</a></nav><label>SMART MATCH CENTRE</label></header>
 <main>
-<section class="hero"><div><small class="eyebrow">LIVE DATA · MATCH ANALYSIS</small><h1>Read the game.<br><em>See the numbers.</em></h1><p>Follow live scores, upcoming fixtures, league standings and available data-led match predictions from football competitions around the world.</p><a class="cta" href="#matches">Explore match centre ↗</a></div>
-<aside><small>DATA CONNECTION <span id="status">CHECKING</span></small><strong id="count">—</strong><p id="count-label">MATCHES LOADED</p><hr><small id="updated">Waiting for football data…</small></aside></section>
-<section id="matches"><div class="heading"><div><small class="eyebrow">MATCH CENTRE</small><h2 id="match-title">Upcoming fixtures</h2><p>Scores and kick-off times are shown in West Africa Time.</p></div><button id="refresh">↻ Refresh</button></div>
+<section class="hero"><div><small class="eyebrow">FOOTBALL ANALYSIS · PREDICTION BUILDER</small><h1>Build your picks.<br><em>Read the game.</em></h1><p>Explore upcoming fixtures, review available match insights and build your own accumulator from supported football markets.</p><a class="cta" href="#matches">Explore fixtures ↗</a></div>
+<aside><small>DATA CONNECTION <span id="status">CHECKING</span></small><strong id="count">—</strong><p id="count-label">FIXTURES AVAILABLE</p><hr><small id="updated">Connecting to football data…</small></aside></section>
+<section id="matches"><div class="heading"><div><small class="eyebrow">FIXTURE SELECTION</small><h2>Choose your matches</h2><p>Select a market outcome on any fixture to add it to your ticket.</p></div><button id="refresh">↻ Refresh fixtures</button></div>
 <div class="tabs"><button class="active" data-mode="upcoming">Upcoming</button><button data-mode="live">Live now</button></div>
-<div class="filters"><input id="search" placeholder="Search team, country or league"><input id="date" type="date"></div>
+<div class="filters"><input id="search" placeholder="Search team or league"><input id="date" type="date"></div>
 <div id="list" class="list"><div class="empty">Connecting to football data…</div></div></section>
-<section id="tables"><div class="heading"><div><small class="eyebrow">LEAGUE DATA</small><h2>League standings</h2><p>Choose a competition to view its current table.</p></div></div>
-<div class="filters"><select id="league"><option value="39">Premier League (England)</option><option value="140">La Liga (Spain)</option><option value="135">Serie A (Italy)</option><option value="78">Bundesliga (Germany)</option><option value="61">Ligue 1 (France)</option><option value="2">UEFA Champions League</option></select><button id="load-table">Load table</button></div>
-<div id="table-content" class="empty">Select a competition and load its table.</div></section>
-<section id="about"><small class="eyebrow">TRANSPARENT BY DESIGN</small><h2>Data, not guarantees.</h2><div class="cols">
-<article><b>01</b><h3>Real football data</h3><p>Fixtures, results and tables are retrieved from API-Football. Availability depends on competition coverage and your API subscription.</p></article>
-<article><b>02</b><h3>Evidence-led insights</h3><p>Where the provider supplies predictions, KickSignal displays them as estimates, not certainties or guaranteed outcomes.</p></article>
-<article><b>03</b><h3>Clear information</h3><p>Scores, kick-off times and source status are displayed separately. Missing data is never replaced with invented results.</p></article>
+<section id="builder"><div class="heading"><div><small class="eyebrow">YOUR ACCUMULATOR</small><h2>Prediction ticket</h2><p>Review and remove selections before creating your KickSignal ticket reference.</p></div><button id="clear-ticket" class="secondary">Clear ticket</button></div>
+<div class="builder"><div id="ticket-list"><div class="empty">No selections yet. Add picks from the fixtures above.</div></div>
+<div class="total"><div><small>TOTAL SELECTIONS</small><strong id="pick-count">0</strong></div><button id="create-ticket" disabled>Create ticket reference</button></div>
+<div id="ticket-result" class="ticket-result" aria-live="polite"></div>
+<p class="note">KickSignal ticket references are for saving and sharing your selections only. They are not SportyBet booking codes and cannot be entered on SportyBet.</p></div></section>
+<section id="how"><small class="eyebrow">HOW KICKSIGNAL WORKS</small><h2>Clear picks. No false promises.</h2><div class="cols">
+<article><b>01</b><h3>Review fixtures</h3><p>Fixtures are loaded from the connected football data provider when the API connection is active.</p></article>
+<article><b>02</b><h3>Choose markets</h3><p>Select a match outcome such as 1X2, double chance, goals or both teams to score. Available provider insights are shown separately.</p></article>
+<article><b>03</b><h3>Build your ticket</h3><p>Collect your selections in one place and create a KickSignal reference. A real SportyBet booking code requires a supported SportyBet integration.</p></article>
 </div></section></main>
-<footer><b>KICKSIGNAL</b><p>Independent football information platform. Not affiliated with any football club, league or betting operator.</p></footer>
+<footer><b>KICKSIGNAL</b><p>Independent football information and prediction tool. Not affiliated with SportyBet or any betting operator. Predictions are uncertain and not guaranteed.</p></footer>
 <div id="toast"></div><script src="/app.js"></script></body></html>
