@@ -29,7 +29,7 @@ async function load(){
 function render(){
  const q=$('#search').value.toLowerCase();
  let arr=fixtures.filter(f=>(f.homeTeam+' '+f.awayTeam+' '+f.league+' '+f.country).toLowerCase().includes(q));
- if(mode==='upcoming')arr=arr.filter(f=>isConfirmedUpcoming(f));
+ if(mode==='upcoming')arr=arr.filter(f=>isConfirmedUpcoming(f)||needsStatusCheck(f));
  if(mode==='live')arr=arr.filter(f=>isLive(f));
  $('#list').innerHTML=arr.length?arr.map(f=>{
  const live=isLive(f),finished=isFinished(f),statusCheck=needsStatusCheck(f),upcoming=isConfirmedUpcoming(f);
