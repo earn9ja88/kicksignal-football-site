@@ -91,3 +91,20 @@ th{color:var(--muted);font-size:10px;text-transform:uppercase}
 .club-cell{display:flex;align-items:center;gap:8px;font-weight:700}
 .club-cell img{width:22px;height:22px}
 @media(max-width:520px){.match-row{gap:7px}.club{font-size:11px;flex-direction:column;text-align:center}.club.away{flex-direction:column}.club img{width:25px;height:25px}.score{font-size:19px}.match-foot{align-items:flex-start;gap:10px;flex-direction:column}}
+
+.market-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin-top:16px}
+.market-pick{margin:0;padding:10px 7px;background:#142840;border:1px solid #2a4564;color:#e8f2ff;border-radius:7px;font-size:11px;line-height:1.35}
+.market-pick small{display:block;color:#8fa9c5;font-size:9px;margin-bottom:4px}
+.market-pick:active,.market-pick:hover{border-color:var(--blue);background:#1a3858}
+.versus{font:800 18px Manrope;color:var(--gold);text-align:center}
+.secondary{background:transparent;border:1px solid #3a5470;color:#d9e7f7}
+.choice{display:flex;align-items:center;gap:12px}
+.choice>div{flex:1}
+.choice small{display:block;color:var(--muted);font-size:10px;margin-top:5px}
+.ticket-result{margin-top:16px}
+.ticket-code{padding:18px;background:#0b1929;border:1px solid #42658a;border-radius:9px}
+.ticket-code small{display:block;color:var(--muted);font-size:9px;letter-spacing:1px}
+.ticket-code strong{display:block;color:var(--gold);font:800 25px Manrope;margin:8px 0}
+.ticket-code p{font-size:11px}
+.ticket-code button{margin:5px 0 0}
+@media(max-width:760px){.market-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
