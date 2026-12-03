@@ -1,5 +1,5 @@
 const $=s=>document.querySelector(s);
-let fixtures=[],mode='upcoming',picks=[],predictionCache={},oddsCache={},predictionCooldownUntil=0;
+let fixtures=[],mode='upcoming',picks=[],predictionCache={},oddsCache={},predictionCooldownUntil=0,sportyBetCooldownUntil=0;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const dateFmt=x=>new Date(x).toLocaleString('en-GB',{timeZone:'Africa/Lagos',weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
 const todayLagos=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Lagos',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
@@ -115,7 +115,7 @@ $('#create-ticket').onclick=async()=>{
   $('#ticket-result').innerHTML='<div class="ticket-code"><small>GENUINE SPORTYBET BOOKING CODE</small><strong style="font-size:30px;letter-spacing:3px">'+esc(result.bookingCode)+'</strong><p><b>Validated selections:</b> '+esc(result.confirmedSelections)+'</p><p>SportyBet returned this code. It reserves the betslip only; it does not place a wager.</p><button id="copy-sporty-code">Copy booking code</button> <button id="open-sportybet-code">Open betslip in SportyBet</button></div>';
   $('#copy-sporty-code').onclick=async()=>{try{await navigator.clipboard.writeText(result.bookingCode);toast('SportyBet booking code copied.')}catch(e){toast('Select and copy the code shown above.')}};
   $('#open-sportybet-code').onclick=()=>window.open(url,'_blank','noopener');toast('SportyBet returned a genuine booking code.');
- }catch(err){$('#ticket-result').innerHTML='<div class="ticket-code"><strong>Could not create the booking code</strong><p>'+esc(err.message)+'</p><p>Try again later. The booking request is not automatically repeated.</p></div>'}
+ }catch(err){if(/rate.?limit|temporarily rate-limited/i.test(err.message))sportyBetCooldownUntil=Date.now()+10*60*1000;$('#ticket-result').innerHTML='<div class="ticket-code"><strong>Could not create the booking code</strong><p>'+esc(err.message)+'</p><p>Do not keep refreshing or retrying during the cooldown. The booking request is not automatically repeated.</p></div>'}
  finally{button.disabled=!picks.length;button.textContent='Create SportyBet booking code'}
 };
 $('#clear-ticket').onclick=()=>{picks=[];renderTicket()};
