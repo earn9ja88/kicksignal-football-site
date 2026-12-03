@@ -1,5 +1,5 @@
 const $=s=>document.querySelector(s);
-let fixtures=[],mode='upcoming',picks=[],predictionCache={};
+let fixtures=[],mode='upcoming',picks=[],predictionCache={},oddsCache={};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const dateFmt=x=>new Date(x).toLocaleString('en-GB',{timeZone:'Africa/Lagos',weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
 const todayLagos=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Lagos',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
@@ -26,7 +26,7 @@ function render(){
  const live=['1H','HT','2H','ET','BT','P','LIVE','INT'].includes(f.status);
  const finished=['FT','AET','PEN'].includes(f.status);
  const state=live?(f.status+(f.elapsed!==null?' · '+f.elapsed+"'":'')):finished?'FULL TIME':f.status==='NS'?'UPCOMING':f.status;
- const markets=[['1X2','Home win'],['1X2','Draw'],['1X2','Away win'],['Double chance','Home or draw'],['Double chance','Away or draw'],['Goals','Over 1.5'],['Goals','Over 2.5'],['Goals','Under 2.5'],['BTTS','Yes'],['BTTS','No']];
+ 
  return '<article class="match-card"><div class="meta">'+esc(f.league)+' · '+esc(f.country)+' <span class="match-state">'+esc(state)+'</span></div><div class="match-row"><div class="club">'+(f.home.logo?'<img src="'+esc(f.home.logo)+'" alt="">':'')+'<b>'+esc(f.home.name)+'</b></div><div class="versus">'+(f.goals&&(f.goals.home!==null||f.goals.away!==null)?esc(f.goals.home)+' - '+esc(f.goals.away):'VS')+'</div><div class="club away">'+(f.away.logo?'<img src="'+esc(f.away.logo)+'" alt="">':'')+'<b>'+esc(f.away.name)+'</b></div></div><div class="match-foot"><span>'+dateFmt(f.date)+'</span><button class="insight" data-predict="'+f.id+'">Get real match prediction</button></div><div class="market-grid">'+(finished?'':markets.map(m=>'<button class="market-pick" data-fixture="'+f.id+'" data-market="'+esc(m[0])+'" data-selection="'+esc(m[1])+'"><small>'+esc(m[0])+'</small>'+esc(m[1])+'</button>').join(''))+'</div><div class="prediction" id="pred-'+f.id+'"></div></article>'
  }).join(''):'<div class="empty">'+(mode==='upcoming'?'No upcoming fixtures published by the provider for this date. Try another date.':'No live matches are being reported by the provider right now.')+'</div>';
 }
@@ -49,8 +49,10 @@ function predictionMarkup(p){
  return '<div class="provider-label">API-FOOTBALL PROVIDER PREDICTION</div><h3>'+esc(pred.winner?.name||'No predicted winner supplied')+'</h3><p>'+esc(pred.advice||'The provider did not supply additional advice.')+'</p><div class="probabilities">'+pctLine('Home',pct.home)+pctLine('Draw',pct.draw)+pctLine('Away',pct.away)+'</div><p><b>Win or draw:</b> '+esc(pred.win_or_draw??'Not supplied')+' · <b>Goals estimate:</b> '+esc(pred.under_over??'Not supplied')+'</p>'+formLine(home,'Home')+formLine(away,'Away')+stats.join('')+'<small>Source: API-Football predictions endpoint. Values are provider estimates, not guaranteed results. No prediction is shown when the provider has none.</small>';
 }
 $('#list').addEventListener('click',async e=>{
+ const oddButton=e.target.closest('[data-odds]');
+ if(oddButton){const id=oddButton.dataset.odds,el=$('#odds-'+id);el.textContent='Loading bookmaker odds from API-Football…';try{let j=oddsCache[id];if(!j){j=await getJSON('/api/odds?fixture='+encodeURIComponent(id));oddsCache[id]=j}if(!j.bookmakers?.length){el.textContent='No bookmaker odds are currently supplied for this fixture by API-Football. No odds have been invented.';return}el.innerHTML=j.bookmakers.map(book=>'<h3>'+esc(book.name)+'</h3>'+book.bets.map(bet=>'<p><b>'+esc(bet.name)+'</b></p><div class="market-grid">'+bet.values.map(v=>'<button class="market-pick" data-book="'+esc(book.name)+'" data-fixture="'+id+'" data-market="'+esc(bet.name)+'" data-selection="'+esc(v.value)+'" data-odd="'+esc(v.odd)+'"><small>'+esc(v.value)+'</small><b>'+esc(v.odd)+'</b></button>').join('')+'</div>').join('')).join('');el.dataset.loaded='1'}catch(err){el.textContent='Odds unavailable: '+err.message}return}
  const pick=e.target.closest('[data-fixture]');
- if(pick){addPick(pick.dataset.fixture,pick.dataset.market,pick.dataset.selection);return}
+ if(pick){const f=fixtures.find(x=>String(x.id)===pick.dataset.fixture);const key=[pick.dataset.fixture,pick.dataset.market,pick.dataset.selection].join('|');if(picks.some(p=>p.key===key)){toast('Already added.');return}picks.push({key,fixtureId:pick.dataset.fixture,market:pick.dataset.market,selection:pick.dataset.selection,odd:pick.dataset.odd,bookmaker:pick.dataset.book,match:f.homeTeam+' vs '+f.awayTeam,league:f.league});renderTicket();toast('Real odds selection added.');return}
  const b=e.target.closest('[data-predict]');if(!b)return;
  const id=b.dataset.predict,el=$('#pred-'+id);if(el.dataset.loaded)return;
  el.textContent='Requesting the provider prediction and team comparison…';
