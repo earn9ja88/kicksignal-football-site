@@ -34,7 +34,22 @@ export async function onRequestGet({ request, env }) {
     params.set('date', validDate ? requestedDate : lagosDate());
   }
 
+  // Share successful fixture responses at the Cloudflare edge so repeated
+  // visits and refreshes do not spend another API-Football request.
+  const cacheKey = new Request(
+    url.origin + '/__kicksignal_cache/fixtures?' + params.toString(),
+    { method: 'GET' }
+  );
+  const edgeCache = caches.default;
+
   try {
+    const cached = await edgeCache.match(cacheKey);
+    if (cached) {
+      const headers = new Headers(cached.headers);
+      headers.set('X-KickSignal-Cache', 'HIT');
+      return new Response(cached.body, { status: cached.status, headers });
+    }
+
     const r = await fetch(API + '/fixtures?' + params.toString(), {
       headers: { 'x-apisports-key': env.API_FOOTBALL_KEY }
     });
@@ -70,13 +85,18 @@ export async function onRequestGet({ request, env }) {
       markets: []
     }));
 
-    return Response.json({
+    const response = Response.json({
       success: true,
       source: 'API-Football',
       fixtures,
       results: data.results,
       updatedAt: new Date().toISOString()
-    }, { headers: { 'Cache-Control': 'public, max-age=30' } });
+    }, { headers: { 'Cache-Control': 'public, max-age=0, s-maxage=90' } });
+
+    // Cache only successful provider responses. Rate-limit and other errors
+    // must remain visible so the site never disguises missing live data.
+    await edgeCache.put(cacheKey, response.clone());
+    return response;
   } catch (e) {
     return Response.json({
       success: false,
