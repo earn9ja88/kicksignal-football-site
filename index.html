@@ -27,4 +27,24 @@
 <article><b>03</b><h3>Build your ticket</h3><p>KickSignal checks every selection against SportyBet and requests one shareable booking code. Unavailable selections are rejected rather than guessed.</p></article>
 </div></section></main>
 <footer><b>KICKSIGNAL</b><p>Independent football information and prediction tool. Not affiliated with SportyBet or any betting operator. Predictions are uncertain and not guaranteed.</p></footer>
-<div id="toast"></div><script src="/app.js?v=20261216-3"></script></body></html>
+<div id="toast"></div>
+<script>
+window.addEventListener('error',function(e){
+ const status=document.getElementById('status'),list=document.getElementById('list');
+ if(status){status.textContent='SCRIPT ERROR';status.style.color='#ff8f8f'}
+ if(list){list.textContent='KickSignal JavaScript error: '+(e.message||'Unknown script error')+(e.filename?' ('+e.filename.split('/').pop()+':'+e.lineno+')':'')}
+});
+window.addEventListener('unhandledrejection',function(e){
+ const status=document.getElementById('status'),list=document.getElementById('list');
+ if(status){status.textContent='APP ERROR';status.style.color='#ff8f8f'}
+ if(list){list.textContent='KickSignal request error: '+String(e.reason&&e.reason.message||e.reason||'Unknown error')}
+});
+setTimeout(function(){
+ const status=document.getElementById('status'),list=document.getElementById('list');
+ if(status&&status.textContent==='CHECKING'&&list){
+  status.textContent='APP NOT RESPONDING';status.style.color='#ff8f8f';
+  list.textContent='The page loaded, but the fixture loader did not finish. Please send this message to support: app startup or JavaScript execution failed.';
+ }
+},26000);
+</script>
+<script src="/app.js?v=20261216-4" onerror="document.getElementById('status').textContent='SCRIPT FAILED TO LOAD';document.getElementById('list').textContent='KickSignal app.js could not be downloaded by this browser.'"></script></body></html>
