@@ -13,7 +13,7 @@ const combinedOdds=()=>picks.reduce((total,p)=>total*Number(p.odd),1);
 const ticketBookmaker=()=>picks[0]?.bookmaker||'';
 const allSameBookmaker=()=>picks.length>0&&picks.every(p=>p.bookmaker===ticketBookmaker());
 function toast(s){$('#toast').textContent=s;$('#toast').style.display='block';setTimeout(()=>$('#toast').style.display='none',3500)}
-async function getJSON(url){const r=await fetch(url);let j;try{j=await r.json()}catch(e){throw Error('The data provider returned an unreadable response.')}if(!r.ok||!j.success)throw Error(j.error||'Football data is unavailable');return j}
+async function getJSON(url){const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),20000);try{const r=await fetch(url,{signal:controller.signal});let j;try{j=await r.json()}catch(e){if(e.name==='AbortError')throw e;throw Error('The data provider returned an unreadable response.')}if(!r.ok||!j.success)throw Error(j.error||'Football data is unavailable');return j}catch(e){if(e.name==='AbortError')throw Error('The football data request timed out after 20 seconds. Check your connection and tap Refresh fixtures.');throw e}finally{clearTimeout(timer)}}
 async function load(){
  $('#status').textContent='CHECKING';$('#list').innerHTML='<div class="empty">Loading real fixtures from API-Football…</div>';
  try{
