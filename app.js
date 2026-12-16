@@ -101,7 +101,7 @@ $('#list').addEventListener('click',async e=>{
  }
  const b=e.target.closest('[data-predict]');if(!b)return;
  const id=b.dataset.predict,el=$('#pred-'+id);if(el.dataset.loaded)return;
- if(predictionCache[id]?.error){el.textContent=predictionCache[id].error;return}
+ 
  if(Date.now()<predictionCooldownUntil){el.textContent='API-Football has temporarily limited prediction requests. Wait about '+Math.ceil((predictionCooldownUntil-Date.now())/1000)+' seconds before trying again.';return}
  el.textContent='Requesting the provider prediction and team comparison…';
  try{
