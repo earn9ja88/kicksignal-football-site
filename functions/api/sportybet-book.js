@@ -34,7 +34,8 @@ async function getEvents(context){
  if(cache)await cache.put(cacheKey,new Response(JSON.stringify({events}),{headers:{'Content-Type':'application/json','Cache-Control':'public, max-age=600'}}));
  return events;
 }
-export async function onRequestPost(context){\n const {request}=context;
+export async function onRequestPost(context){
+ const {request}=context;
  let body;try{body=await request.json()}catch{return Response.json({success:false,error:'Invalid request body.'},{status:400})}
  const picks=body.selections;
  if(!Array.isArray(picks)||picks.length<1||picks.length>20)return Response.json({success:false,error:'Choose between 1 and 20 selections.'},{status:400});
