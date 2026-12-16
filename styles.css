@@ -137,3 +137,13 @@ th{color:var(--muted);font-size:10px;text-transform:uppercase}
 .acca-total strong{display:block;color:var(--gold);font:800 25px Manrope;margin:3px 0}
 .ticket-code p strong{display:inline;color:var(--gold);font:800 20px Manrope}
 @media(max-width:760px){.total{width:100%}.acca-total{width:100%}.market-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* KickSignal exact-score analysis */
+.score-insight{background:linear-gradient(100deg,#d6a74d,#f0cf83)!important;color:#152033!important}
+.score-list{display:grid;gap:7px;margin:12px 0}
+.score-pick{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:12px;padding:11px 13px;border:1px solid #365675;border-radius:7px;background:#142840}
+.score-pick span{font-size:10px;color:#91a5bd}
+.score-pick b{font:800 19px Manrope;color:#f0c875}
+.score-pick strong{font:700 13px 'DM Sans';color:#dce8f7}
+.expected-goals{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;margin:10px 0;background:#0b1929;border-radius:7px;font-size:11px;color:#91a5bd}
+.expected-goals b{color:#55d6a2;font-size:13px}
