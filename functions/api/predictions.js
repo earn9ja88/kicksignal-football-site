@@ -20,7 +20,7 @@ export async function onRequestGet({request,env}) {
    const rateLimited=JSON.stringify(detail).toLowerCase().includes('ratelimit')||JSON.stringify(detail).toLowerCase().includes('too many requests');
    return Response.json({success:false,error:rateLimited?'API-Football request limit reached for this subscription. Please wait before requesting more predictions.':JSON.stringify(detail),rateLimited},{status:rateLimited?429:502,headers:{'Cache-Control':'no-store'}});
   }
-  const response=Response.json({success:true,source:'API-Football',predictions:j.response||[]},{headers:{'Cache-Control':'public, max-age=21600'}});
+  const response=Response.json({success:true,source:'API-Football',predictions:j.response||[]},{headers:{'Cache-Control':'public, max-age=0, s-maxage=21600, stale-while-revalidate=3600'}});
   if(cache) await cache.put(cacheKey,response.clone());
   return response;
  } catch(e) {
