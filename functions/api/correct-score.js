@@ -8,7 +8,7 @@ function poisson(lambda, goals) {
 
 function average(value) {
   const n = Number(value);
-  return Number.isFinite(n) && n > 0 ? n : null;
+  return Number.isFinite(n) && n >= 0 ? n : null;
 }
 
 async function api(path, key) {
@@ -57,8 +57,8 @@ export async function onRequestGet({ request, env }) {
       api(query(homeId), env.API_FOOTBALL_KEY),
       api(query(awayId), env.API_FOOTBALL_KEY)
     ]);
-    const homeStats = homeRows[0];
-    const awayStats = awayRows[0];
+    const homeStats = homeRows;
+    const awayStats = awayRows;
     if (!homeStats || !awayStats) {
       return Response.json({ success: false, error: 'The provider has not supplied enough season statistics for both teams yet. No score has been guessed.' }, { status: 422 });
     }
@@ -67,7 +67,7 @@ export async function onRequestGet({ request, env }) {
     const homeConceded = average(homeStats.goals?.against?.average?.home);
     const awayScored = average(awayStats.goals?.for?.average?.away);
     const awayConceded = average(awayStats.goals?.against?.average?.away);
-    if (!homeScored || !homeConceded || !awayScored || !awayConceded) {
+    if (homeScored === null || homeConceded === null || awayScored === null || awayConceded === null) {
       return Response.json({ success: false, error: 'The provider has not supplied complete home/away goal averages. No score has been guessed.' }, { status: 422 });
     }
 
