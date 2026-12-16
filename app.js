@@ -96,7 +96,7 @@ $('#list').addEventListener('click',async e=>{
    const rows=(j.predictions||[]).map(x=>'<div class="score-pick"><span>#'+esc(x.rank)+'</span><b>'+esc(x.score)+'</b><strong>'+esc(x.probability)+'%</strong></div>').join('');
    el.innerHTML='<div class="provider-label">TOP 5 CORRECT-SCORE ESTIMATES</div><h3>'+esc(j.fixture.homeTeam)+' vs '+esc(j.fixture.awayTeam)+'</h3><div class="score-list">'+rows+'</div><div class="expected-goals"><span>Expected goals</span><b>'+esc(j.expectedGoals.home)+' – '+esc(j.expectedGoals.away)+'</b></div><small>Model: '+esc(j.model)+'. Source: '+esc(j.source)+'. Percentages are estimated probabilities for each exact score, not guarantees. The five probabilities do not add up to 100% because other scorelines remain possible.</small>';
    el.dataset.scoreLoaded='1';
-  }catch(err){el.innerHTML='<div class="provider-label">CORRECT-SCORE MODEL</div><p>'+esc(err.message)+'</p>'}
+  }catch(err){const message=err.message||'Correct-score analysis failed.';const limited=/rate.?limit|too many requests|request limit/i.test(message);if(limited){correctScoreCache[id]=null;correctScoreCooldownUntil=Date.now()+60000;el.innerHTML='<div class="provider-label">CORRECT-SCORE MODEL</div><p>API-Football has temporarily blocked this statistics request because its request limit has been reached. KickSignal will wait 60 seconds before allowing another attempt. If the limit continues after that, the API-Football subscription quota may need to reset or be upgraded.</p>';}else{el.innerHTML='<div class="provider-label">CORRECT-SCORE MODEL</div><p>'+esc(message)+'</p>';}}
   return;
  }
  const b=e.target.closest('[data-predict]');if(!b)return;
