@@ -1,5 +1,5 @@
 const $=s=>document.querySelector(s);
-let fixtures=[],mode='upcoming',picks=[],predictionCache={},oddsCache={},predictionCooldownUntil=0,sportyBetCooldownUntil=0;
+let fixtures=[],mode='upcoming',picks=[],predictionCache={},oddsCache={},correctScoreCache={},predictionCooldownUntil=0,sportyBetCooldownUntil=0,correctScoreCooldownUntil=0;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const dateFmt=x=>new Date(x).toLocaleString('en-GB',{timeZone:'Africa/Lagos',weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
 const todayLagos=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Lagos',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
@@ -34,7 +34,7 @@ function render(){
  $('#list').innerHTML=arr.length?arr.map(f=>{
  const live=isLive(f),finished=isFinished(f),statusCheck=needsStatusCheck(f),upcoming=isConfirmedUpcoming(f);
  const state=live?(f.status+(f.elapsed!==null?' · '+f.elapsed+"'":'')):finished?'FULL TIME':statusCheck?'KICKOFF PASSED · STATUS UNCONFIRMED':upcoming?'UPCOMING':f.status;
- return '<article class="match-card"><div class="meta">'+esc(f.league)+' · '+esc(f.country)+' <span class="match-state">'+esc(state)+'</span></div><div class="match-row"><div class="club">'+(f.home.logo?'<img src="'+esc(f.home.logo)+'" alt="">':'')+'<b>'+esc(f.home.name)+'</b></div><div class="versus">'+(f.goals&&(f.goals.home!==null||f.goals.away!==null)?esc(f.goals.home)+' - '+esc(f.goals.away):'VS')+'</div><div class="club away">'+(f.away.logo?'<img src="'+esc(f.away.logo)+'" alt="">':'')+'<b>'+esc(f.away.name)+'</b></div></div><div class="match-foot"><span>'+dateFmt(f.date)+'</span><button class="insight" data-predict="'+f.id+'">Get real match prediction</button></div><div class="odds-area">'+((finished||statusCheck||!upcoming)?'<small class="muted">'+(finished?'Match finished — pre-match odds are not loaded here.':statusCheck?'Scheduled kickoff has passed, but the provider still reports this fixture as not started. Odds are blocked until the match status is confirmed.':'Live or unconfirmed match — pre-match odds are not loaded here.')+'</small>':'<button class="insight" data-odds="'+f.id+'">Load real bookmaker odds</button><div class="odds-results" id="odds-'+f.id+'"></div>')+'</div><div class="prediction" id="pred-'+f.id+'"></div></article>'
+ return '<article class="match-card"><div class="meta">'+esc(f.league)+' · '+esc(f.country)+' <span class="match-state">'+esc(state)+'</span></div><div class="match-row"><div class="club">'+(f.home.logo?'<img src="'+esc(f.home.logo)+'" alt="">':'')+'<b>'+esc(f.home.name)+'</b></div><div class="versus">'+(f.goals&&(f.goals.home!==null||f.goals.away!==null)?esc(f.goals.home)+' - '+esc(f.goals.away):'VS')+'</div><div class="club away">'+(f.away.logo?'<img src="'+esc(f.away.logo)+'" alt="">':'')+'<b>'+esc(f.away.name)+'</b></div></div><div class="match-foot"><span>'+dateFmt(f.date)+'</span><button class="insight" data-predict="'+f.id+'">Get real match prediction</button>'+(upcoming?'<button class="insight score-insight" data-correct-score="'+f.id+'">AI correct scores</button>':'')+</div><div class="odds-area">'+((finished||statusCheck||!upcoming)?'<small class="muted">'+(finished?'Match finished — pre-match odds are not loaded here.':statusCheck?'Scheduled kickoff has passed, but the provider still reports this fixture as not started. Odds are blocked until the match status is confirmed.':'Live or unconfirmed match — pre-match odds are not loaded here.')+'</small>':'<button class="insight" data-odds="'+f.id+'">Load real bookmaker odds</button><div class="odds-results" id="odds-'+f.id+'"></div>')+'</div><div class="prediction" id="pred-'+f.id+'"></div></article>'
  }).join(''):'<div class="empty">'+(mode==='upcoming'?'No upcoming fixtures published by the provider for this date. Try another date.':'No live matches are being reported by the provider right now.')+'</div>';
 }
 function renderTicket(){
@@ -83,6 +83,21 @@ $('#list').addEventListener('click',async e=>{
   if(!Number.isFinite(odd)||odd<=1){toast('This provider value is not a valid decimal odd.');return}
   picks.push({key:[pick.dataset.fixture,pick.dataset.book,pick.dataset.market,pick.dataset.selection].join('|'),fixtureId:pick.dataset.fixture,market:pick.dataset.market,selection:pick.dataset.selection,odd:String(pick.dataset.odd),bookmaker:pick.dataset.book,match:f.homeTeam+' vs '+f.awayTeam,homeTeam:f.homeTeam,awayTeam:f.awayTeam,matchDate:f.date,league:f.league});
   renderTicket();toast('Real bookmaker selection added.');return;
+ }
+ const scoreButton=e.target.closest('[data-correct-score]');
+ if(scoreButton){
+  const id=scoreButton.dataset.correctScore,el=$('#pred-'+id);
+  if(el.dataset.scoreLoaded)return;
+  if(Date.now()<correctScoreCooldownUntil){el.innerHTML='<p>For data-provider limits, wait '+Math.ceil((correctScoreCooldownUntil-Date.now())/1000)+' seconds before requesting another match.</p>';return}
+  correctScoreCooldownUntil=Date.now()+12000;
+  el.innerHTML='<div class="provider-label">KICKSIGNAL CORRECT-SCORE MODEL</div><p>Analysing real home and away scoring statistics…</p>';
+  try{
+   let j=correctScoreCache[id];if(!j){j=await getJSON('/api/correct-score?fixture='+encodeURIComponent(id));correctScoreCache[id]=j}
+   const rows=(j.predictions||[]).map(x=>'<div class="score-pick"><span>#'+esc(x.rank)+'</span><b>'+esc(x.score)+'</b><strong>'+esc(x.probability)+'%</strong></div>').join('');
+   el.innerHTML='<div class="provider-label">TOP 5 CORRECT-SCORE ESTIMATES</div><h3>'+esc(j.fixture.homeTeam)+' vs '+esc(j.fixture.awayTeam)+'</h3><div class="score-list">'+rows+'</div><div class="expected-goals"><span>Expected goals</span><b>'+esc(j.expectedGoals.home)+' – '+esc(j.expectedGoals.away)+'</b></div><small>Model: '+esc(j.model)+'. Source: '+esc(j.source)+'. Percentages are estimated probabilities for each exact score, not guarantees. The five probabilities do not add up to 100% because other scorelines remain possible.</small>';
+   el.dataset.scoreLoaded='1';
+  }catch(err){el.innerHTML='<div class="provider-label">CORRECT-SCORE MODEL</div><p>'+esc(err.message)+'</p>'}
+  return;
  }
  const b=e.target.closest('[data-predict]');if(!b)return;
  const id=b.dataset.predict,el=$('#pred-'+id);if(el.dataset.loaded)return;
